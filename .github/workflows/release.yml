@@ -39,10 +39,10 @@ jobs:
         run: |
           cd repo2
 
-          sed -i "s|image: python-app:.*|image: python-app:${VERSION}|" deployment.yaml
+          sed -i "s|image: python-app:.*|image: python-app:${VERSION}|" python-k8s/deployment.yaml
 
           echo "Updated deployment.yaml:"
-          cat deployment.yaml
+          cat python-k8s/deployment.yaml
 
       - name: Commit and push Repo 2
         env:
@@ -53,8 +53,10 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
 
-          git add deployment.yaml
+          git add python-k8s/deployment.yaml
+
           git commit -m "Update Python app image to ${VERSION}"
+
           git push origin main
 
       - name: Show Docker image
