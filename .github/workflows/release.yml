@@ -1,0 +1,31 @@
+name: Release Python App
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo 1
+        uses: actions/checkout@v4
+
+      - name: Get version from tag
+        id: version
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "Release version: $VERSION"
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t python-app:${{ steps.version.outputs.VERSION }} \
+            .
+
+      - name: Show Docker image
+        run: |
+          docker images python-app
