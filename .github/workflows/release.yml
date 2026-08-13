@@ -15,9 +15,10 @@ jobs:
 
       - name: Get version from tag
         id: version
+        shell: bash
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Release version: $VERSION"
 
       - name: Build Docker image
@@ -25,6 +26,36 @@ jobs:
           docker build \
             -t python-app:${{ steps.version.outputs.VERSION }} \
             .
+
+      - name: Clone Repo 2
+        env:
+          REPO2_TOKEN: ${{ secrets.REPO2_TOKEN }}
+        run: |
+          git clone https://x-access-token:${REPO2_TOKEN}@github.com/Hemapriyacit/kubernates.git repo2
+
+      - name: Update Kubernetes image
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          cd repo2
+
+          sed -i "s|image: python-app:.*|image: python-app:${VERSION}|" deployment.yaml
+
+          echo "Updated deployment.yaml:"
+          cat deployment.yaml
+
+      - name: Commit and push Repo 2
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          cd repo2
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git add deployment.yaml
+          git commit -m "Update Python app image to ${VERSION}"
+          git push origin main
 
       - name: Show Docker image
         run: |
